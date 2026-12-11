@@ -13,6 +13,17 @@ services:
     volumes:
       - docsqanda-data:/var/lib/mysql
 
+  # Local Ollama server for testing the API without an OpenAI key.
+  # Run the app with: --spring.profiles.active=ollama
+  ollama:
+    image: ollama/ollama:latest
+    container_name: docsqanda-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - docsqanda-ollama-data:/root/.ollama
+
 volumes:
   docsqanda-data:
-
+  docsqanda-ollama-data:

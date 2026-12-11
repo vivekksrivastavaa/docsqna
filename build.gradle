@@ -30,8 +30,11 @@ dependencies {
 	// IMPORTANT: Provides DataSource and JdbcTemplate
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 
-	// Spring AI OpenAI
-	implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+	// Spring AI OpenAI (commented out while testing with Ollama)
+	// implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+
+	// Spring AI Ollama (default model used for local/offline API testing)
+	implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
 
 	// MariaDB Vector Store - use starter only
 	implementation 'org.springframework.ai:spring-ai-starter-vector-store-mariadb'

@@ -2,14 +2,30 @@ spring:
   application:
     name: docsqanda
   ai:
-    openai:
-      api-key: ${OPENAI_API_KEY}
+    # Default chat model provider. Switch back to "openai" to use the OpenAI API.
+    model:
+      chat: ollama
+      embedding: ollama
+    # OpenAI model commented out for now while testing with Ollama.
+    # openai:
+    #   api-key: ${OPENAI_API_KEY}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:llama3.2}
+      embedding:
+        options:
+          model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+      init:
+        pull-model-strategy: when_missing
 
     vectorstore:
       mariadb:
         initialize-schema: true
         distance-type: COSINE
-        dimensions: 1536
+        # nomic-embed-text produces 768-dim vectors (OpenAI's text-embedding-3-small used 1536).
+        dimensions: 768
 
   servlet:
     multipart:
@@ -20,3 +36,5 @@ spring:
     url: jdbc:mariadb://localhost:3308/springai
     username: root
     password: root123
+
+

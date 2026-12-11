@@ -6,14 +6,15 @@ Spring AI demo: a chat endpoint and a RAG (Retrieval-Augmented Generation) servi
 
 - Java 21, Gradle
 - Spring Boot 4.1.1
-- Spring AI 2.0.1 (OpenAI, RAG, PDF document reader)
-- MariaDB vector store (cosine distance, 1536 dimensions)
+- Spring AI 2.0.1 (Ollama by default; OpenAI support present but commented out, RAG, PDF document reader)
+- MariaDB vector store (cosine distance, 768 dimensions for `nomic-embed-text`)
 
 ## Prerequisites
 
 - JDK 21
 - MariaDB reachable at `localhost:3308` with a database named `springai`
-- An OpenAI API key
+- [Ollama](https://ollama.com) running locally (default model: `llama3.2`, embedding model: `nomic-embed-text`).
+  An OpenAI API key is only needed if you re-enable the OpenAI model (see below).
 
 ## Configuration
 
@@ -22,8 +23,20 @@ Edit `src/main/resources/application.yaml`. Prefer environment variables over ha
 ```yaml
 spring:
   ai:
-    openai:
-      api-key: ${OPENAI_API_KEY}
+    model:
+      chat: ollama
+      embedding: ollama
+    # OpenAI model commented out for now while testing with Ollama.
+    # openai:
+    #   api-key: ${OPENAI_API_KEY}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:llama3.2}
+      embedding:
+        options:
+          model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
   datasource:
     url: jdbc:mariadb://localhost:3308/springai
     username: ${DB_USERNAME}
@@ -32,12 +45,25 @@ spring:
 
 > Never commit real API keys or passwords. If a key was committed, revoke and rotate it.
 
+### Switching back to OpenAI
+
+To use OpenAI instead:
+
+1. In `build.gradle`, uncomment `implementation 'org.springframework.ai:spring-ai-starter-model-openai'`.
+2. In `application.yaml`, uncomment the `openai:` block, set `spring.ai.model.chat`/`embedding` back to `openai`,
+   and set `vectorstore.mariadb.dimensions` back to `1536` (OpenAI's `text-embedding-3-small` dimension).
+
 ## Run
 
+Start Ollama first (either install it locally, or use the bundled Docker Compose service):
+
 ```powershell
-$env:OPENAI_API_KEY="your-key"
+docker compose up -d ollama db
 .\gradlew.bat bootRun
 ```
+
+On first run, Ollama will automatically pull the `llama3.2` and `nomic-embed-text` models if
+they aren't already present locally — this can take a few minutes.
 
 ## API
 
