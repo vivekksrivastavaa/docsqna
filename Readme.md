@@ -83,6 +83,24 @@ curl "http://localhost:8080/api/ask?q=What is this document about?"
 
 Max upload size: 50MB.
 
+## Troubleshooting
+
+**`MariaDbDataTruncation: Incorrect vector value ... for column embedding`**
+
+This happens when the `vector_store` table was already created with a different embedding
+dimension than the one currently configured (e.g. it was created for OpenAI's 1536-dim
+`text-embedding-3-small` and you've since switched to Ollama's 768-dim `nomic-embed-text`,
+or vice versa). `initialize-schema: true` only creates the table if it's missing — it will
+not resize an existing column. Fix it by dropping the table so it gets recreated on next
+startup with the dimensions configured in `application.yaml`:
+
+```powershell
+docker exec docsqanda-db sh -c "mariadb -uroot -proot123 -e 'USE springai; DROP TABLE IF EXISTS vector_store;'"
+```
+
+Then restart the app and re-upload your documents (previously ingested chunks are lost
+along with the table).
+
 ## Project Structure
 
 ```
